@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CatatanJadiKuis — a tutor that checks real understanding</title>
+<meta name="description" content="Turn any study material into a closed-book tutor: questions that test understanding, grading with quoted evidence, and a weak-topic map that moves as you answer.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">?</span><div><strong>CatatanJadiKuis</strong><small id="tagline">Anki for your own notes — with proof.</small></div></div>
+  <div class="top-actions">
+    <label class="lang"><span id="langLabel">Language</span>
+      <select id="lang"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select>
+    </label>
+    <button id="settingsBtn" class="ghost" type="button">AI settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 id="heroTitle">Reading feels like knowing.<br>Being tested proves it.</h1>
+    <p id="heroText">Paste your notes or upload a PDF. The tutor hides the material, asks why / what-if / explain-it / find-the-error questions, grades your free-text answer against the source, and shows the exact quote it graded from. No source, no question. Wrong answers come back.</p>
+    <div class="stats"><div><b>56%</b><span id="statA">recall after testing yourself</span></div><div><b>42%</b><span id="statB">recall after re-reading</span></div><div><b id="modeStat">local</b><span id="statC">engine mode (honest label)</span></div></div>
+  </section>
+
+  <section class="card" id="inputCard">
+    <h2 id="step1">1 · Your material</h2>
+    <textarea id="material" rows="9" placeholder="Paste your study material here…"></textarea>
+    <div class="row">
+      <label class="fileBtn"><span id="uploadLabel">Upload PDF / .txt / .md</span><input id="file" type="file" accept=".pdf,.txt,.md,text/plain,application/pdf" hidden></label>
+      <button id="sampleBtn" type="button" class="ghost">Try the sample material</button>
+      <button id="buildBtn" type="button" class="primary">Build my tutor</button>
+      <button id="deleteBtn" type="button" class="danger" hidden>Delete material</button>
+    </div>
+    <p id="inputNote" class="note">Your material stays in this browser. Nothing is uploaded to our server — there is no server.</p>
+    <div id="topics" hidden><h3 id="topicsTitle">Topics found in your material</h3><div id="topicChips" class="chips"></div></div>
+  </section>
+
+  <section class="card" id="quizCard" hidden>
+    <div class="quizHead"><h2 id="step2">2 · Closed-book check</h2><span id="progress" class="pill"></span></div>
+    <p id="closedNote" class="note">Material hidden. Answer from memory — guessing counts as not knowing yet.</p>
+    <div id="questionBox">
+      <span id="qType" class="pill accent"></span> <span id="qTopic" class="pill"></span>
+      <p id="question" class="question"></p>
+      <textarea id="answer" rows="4" placeholder="Explain in your own words…"></textarea>
+      <div class="row"><button id="gradeBtn" type="button" class="primary">Grade my answer</button>
+      <button id="skipBtn" type="button" class="ghost">I don't know yet</button></div>
+    </div>
+    <div id="feedback" hidden></div>
+    <div class="row"><button id="nextBtn" type="button" class="primary" hidden>Next question</button>
+    <button id="weakBtn" type="button" class="ghost" hidden>Practice my weak topics</button></div>
+  </section>
+
+  <section class="card" id="mapCard" hidden>
+    <h2 id="step3">3 · Weak-topic map</h2>
+    <p id="mapNote" class="note">This map moves with every answer. Two misses on one topic turn it red and queue it for review in 1, 3 and 7 days.</p>
+    <div id="map"></div>
+  </section>
+
+  <section class="card" id="askCard" hidden>
+    <h2 id="step4">Ask your material</h2>
+    <p id="askNote" class="note">Answers come only from your material, with the quote. If it is not covered, the tutor says so instead of inventing.</p>
+    <div class="row grow"><input id="askInput" type="text" placeholder="Ask something about your material…"><button id="askBtn" type="button" class="primary">Ask</button></div>
+    <div id="askOut"></div>
+  </section>
+</main>
+
+<dialog id="settings">
+  <h2>AI settings</h2>
+  <p>The built-in engine always works offline: topic extraction, question templates, concept-coverage grading with quotes, weak-topic tracking. For model-written questions, add your own free Gemini API key — it is stored only in this browser (localStorage) and sent only to Google. Without a key, the app tries the free Pollinations endpoint once per session and falls back to the local engine if it is rate-limited. The active mode is always labelled on the page.</p>
+  <label>Gemini API key <input id="geminiKey" type="password" autocomplete="off" placeholder="optional"></label>
+  <div class="row"><button id="saveSettings" type="button" class="primary">Save</button><button id="closeSettings" type="button" class="ghost">Close</button></div>
+</dialog>
+
+<footer>Built for Edvinci AI Hackathon 2026 · PS-01 AI for Learning · <span id="footNote">Every grade shows its source quote.</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
