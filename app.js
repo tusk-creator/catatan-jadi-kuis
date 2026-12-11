@@ -56,9 +56,14 @@ function buildModel(chunks) {
     for (const h of headings) body = body.replace(new RegExp('^' + h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\n', 'm'), '');
     sentencesOf(body).forEach(s => sents.push({ text: s, ref: c.ref }));
   });
+  const big = new Map(), wsAll = words(all);
+  for (let i = 0; i + 1 < wsAll.length; i++) { const b = wsAll[i] + ' ' + wsAll[i + 1]; big.set(b, (big.get(b) || 0) + 1); }
+  const bigrams = [...big.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([b]) => b);
+  const cap = t => t.replace(/\b\p{L}/gu, c => c.toUpperCase());
   const seen = new Set(), topicNames = [];
-  for (const t of [...headings.slice(0, 4), ...keys.slice(0, 10)]) {
-    if (!seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); topicNames.push(t); }
+  for (const t of [...headings.slice(0, 4), ...bigrams.slice(0, 4).map(cap), ...keys.slice(0, 10).map(cap)]) {
+    const subsumed = topicNames.some(x => x.toLowerCase().split(' ').includes(t.toLowerCase()));
+    if (!seen.has(t.toLowerCase()) && !subsumed) { seen.add(t.toLowerCase()); topicNames.push(t); }
     if (topicNames.length >= 8) break;
   }
   const topics = topicNames.map(name => ({ name, mastery: null, misses: 0, hits: 0 }));
@@ -93,7 +98,9 @@ function makeQuestions(model, lang, count = 6, onlyTopics = null) {
 }
 function grade(answer, q) {
   const aw = new Set(words(answer || ''));
-  const got = q.concepts.filter(c => aw.has(c) || [...aw].some(w => w.startsWith(c.slice(0, 5)) && c.length > 5));
+  const low = ' ' + (answer || '').toLowerCase() + ' ';
+  const got = q.concepts.filter(c => low.includes(c.toLowerCase()) || aw.has(c) ||
+    [...aw].some(w => w.startsWith(c.slice(0, 5)) && c.length > 5));
   const missing = q.concepts.filter(c => !got.includes(c));
   const coverage = q.concepts.length ? got.length / q.concepts.length : 0;
   const depth = Math.min(1, (answer || '').trim().split(/\s+/).filter(Boolean).length / 35);
@@ -175,7 +182,11 @@ if (typeof document !== 'undefined') {
       }
       const arr = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1));
       const valid = arr.filter(q => q.text && q.source && Array.isArray(q.concepts) && q.concepts.length);
-      if (valid.length >= 3) return valid.map((q, i) => ({ id: 'ai' + i, ...q }));
+      if (valid.length >= 3) return valid.map((q, i) => {
+        if (q.topic && !model.topics.some(t => t.name.toLowerCase() === q.topic.toLowerCase()))
+          model.topics.push({ name: q.topic, mastery: null, misses: 0, hits: 0 });
+        return { id: 'ai' + i, ...q };
+      });
     } catch (e) { /* fall through to local engine, honestly labelled */ }
     setMode('local');
     return null;
